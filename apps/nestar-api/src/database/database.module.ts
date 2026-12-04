@@ -5,7 +5,7 @@ import { Connection } from 'mongoose';
 @Module({
 	imports: [
 		MongooseModule.forRootAsync({
-			useFactory: async () => ({
+			useFactory: () => ({
 				uri: process.env.NODE_ENV === 'production' ? process.env.MONGO_PROD : process.env.MONGO_DEV,
 			}),
 		}),
