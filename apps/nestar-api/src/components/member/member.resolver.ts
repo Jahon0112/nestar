@@ -21,13 +21,13 @@ export class MemberResolver {
 		}
 	}
 
-	@Mutation(() => String)
-	public async login(@Args('input') input: LoginInput): Promise<string> {
+	@Mutation(() => Member)
+	public async login(@Args('input') input: LoginInput): Promise<Member> {
 		try {
 			console.log('Mutation: login');
-			return this.memberService.login();
+			return this.memberService.login(input);
 		} catch (error) {
-			console.log('Error in signup:', error);
+			console.log('Error in login:', error);
 			throw new InternalServerErrorException(error);
 		}
 	}
