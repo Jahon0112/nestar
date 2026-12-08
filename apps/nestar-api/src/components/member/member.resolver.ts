@@ -11,26 +11,15 @@ export class MemberResolver {
 	@Mutation(() => Member)
 	@UsePipes(ValidationPipe)
 	public async singup(@Args('input') input: MemberInput): Promise<Member> {
-		try {
-			console.log('Mutation: signup');
-			console.log('Input:', input);
-			return this.memberService.signup(input);
-		} catch (err) {
-			console.log('Error in signup:', err);
-			throw new InternalServerErrorException(err);
-		}
+		console.log('Mutation: signup');
+		return this.memberService.signup(input);
 	}
 
 	@Mutation(() => Member)
 	@UsePipes(ValidationPipe)
 	public async login(@Args('input') input: LoginInput): Promise<Member> {
-		try {
-			console.log('Mutation: login');
-			return this.memberService.login(input);
-		} catch (error) {
-			console.log('Error in login:', error);
-			throw new InternalServerErrorException(error);
-		}
+		console.log('Mutation: login');
+		return this.memberService.login(input);
 	}
 
 	@Mutation(() => String)
