@@ -9,6 +9,12 @@ import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class MemberService {
+	updateMember(): string | PromiseLike<string> {
+		throw new Error('Method not implemented.');
+	}
+	getMember(): string | PromiseLike<string> {
+		throw new Error('Method not implemented.');
+	}
 	constructor(
 		@InjectModel('Member') private readonly memberModel: Model<Member>,
 		private authService: AuthService,
@@ -50,11 +56,11 @@ export class MemberService {
 		return response;
 	}
 
-	public async updateMember(): Promise<string> {
-		return 'updateMember executed!';
+	public async getAllMembersByAdmin(): Promise<string> {
+		return 'getAllMembersByAdmin executed!';
 	}
 
-	public async getMember(): Promise<string> {
-		return 'getMember executed!';
+	public async updateMemberByAdmin(): Promise<string> {
+		return 'updateMemberByAdmin executed!';
 	}
 }
