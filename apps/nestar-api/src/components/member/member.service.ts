@@ -12,8 +12,8 @@ export class MemberService {
 	updateMember(): string | PromiseLike<string> {
 		throw new Error('Method not implemented.');
 	}
-	getMember(): string | PromiseLike<string> {
-		throw new Error('Method not implemented.');
+	public async getMember(): Promise<string> {
+		return 'getMember executed';
 	}
 	constructor(
 		@InjectModel('Member') private readonly memberModel: Model<Member>,
