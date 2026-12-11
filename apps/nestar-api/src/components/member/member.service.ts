@@ -9,16 +9,16 @@ import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class MemberService {
-	updateMember(): string | PromiseLike<string> {
-		throw new Error('Method not implemented.');
-	}
-	public async getMember(): Promise<string> {
-		return 'getMember executed';
-	}
 	constructor(
 		@InjectModel('Member') private readonly memberModel: Model<Member>,
 		private authService: AuthService,
 	) {}
+	public async updateMember(): Promise<string> {
+		return 'updateMember executed';
+	}
+	public async getMember(): Promise<string> {
+		return 'getMember executed';
+	}
 
 	public async signup(input: MemberInput): Promise<Member> {
 		//TODO:Hash password
