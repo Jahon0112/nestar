@@ -80,7 +80,7 @@ export class Property {
 	/**from aggregation **/
 
 	@Field(() => Member, { nullable: true })
-	memberDate?: Member;
+	memberData?: Member;
 }
 
 @ObjectType()
