@@ -166,3 +166,7 @@ export class MemberResolver {
 		return uploadedImages;
 	}
 }
+
+//Client chaqirishi kerak va mantiq bor bo'lsa, resolver + service.
+//Client chaqirishi kerak, lekin mantiq juda oddiy bo'lsa, faqat resolver.
+//Faqat server ichida kerak bo'lsa, faqat service.

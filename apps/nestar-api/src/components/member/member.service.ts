@@ -14,7 +14,7 @@ import { ViewGroup } from '../../libs/enums/view.enum';
 @Injectable()
 export class MemberService {
 	constructor(
-		@InjectModel('Member') private readonly memberModel: Model<Member>,
+		@InjectModel('Member') private readonly memberModel: Model<Member>, //schemani so'rayapdi
 		private authService: AuthService,
 		private viewService: ViewService,
 	) {}
@@ -60,10 +60,10 @@ export class MemberService {
 			.findOneAndUpdate(
 				{
 					_id: memberId,
-					memberStatus: MemberStatus.ACTIVE,
+					memberStatus: MemberStatus.ACTIVE, // 1. filter: qaysi hujjatni topish
 				},
-				input,
-				{ new: true },
+				input, // 2. update: nimani o'zgartirish
+				{ new: true }, // 3. options: qanday natija qaytarish
 			)
 			.exec();
 		if (!result) throw new InternalServerErrorException(Message.UPLOAD_FAILED);
@@ -85,8 +85,8 @@ export class MemberService {
 			const viewInput = { memberId: memberId, viewRefId: targetId, viewGroup: ViewGroup.MEMBER };
 			const newView = await this.viewService.recordView(viewInput);
 			if (newView) {
-				await this.memberModel.findOneAndUpdate(search, { $inc: { memberViews: 1 } }, { new: true }).exec();
-				targetMember.memberViews++;
+				await this.memberModel.findOneAndUpdate(search, { $inc: { memberViews: 1 } }, { new: true }).exec(); //$inc - increment
+				targetMember.memberViews++; //bazadagi o'zgargan yani qo'shilhan malumotni javobdaham qo'shadi
 			}
 			//meLiked
 			//meFollowed
@@ -100,15 +100,17 @@ export class MemberService {
 		const match: T = { memberType: MemberType.AGENT, memberStatus: MemberStatus.ACTIVE };
 		const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
 
-		if (text) match.memberNick = { $regex: new RegExp(text, 'i') };
+		if (text) match.memberNick = { $regex: new RegExp(text, 'i') }; //$regex MongoDB operatori bo'lib, matnni shablon (regular expression) bo'yicha qidiradi
 		console.log('match:', match);
 
 		const result = await this.memberModel
 			.aggregate([
-				{ $match: match },
-				{ $sort: sort },
+				{ $match: match }, //matching
+				{ $sort: sort }, //sorting
 				{
 					$facet: {
+						//o'zidan oldingi pageni o'ztkazib yuborish uchun=skip
+						// //limit undan keyin nechta hujjat olishni belgilaydi.
 						list: [{ $skip: (input.page - 1) * input.limit }, { $limit: input.limit }],
 						metaCounter: [{ $count: 'total' }],
 					},
@@ -118,6 +120,7 @@ export class MemberService {
 		if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
 		return result[0];
+		//aggregate har doim massiv qaytaradi. $facet esa hamma natijani bitta hujjatga yig’adi, shuning uchun massivda faqat bitta element bo’ladi
 	}
 
 	public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
