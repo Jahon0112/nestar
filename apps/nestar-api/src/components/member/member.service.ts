@@ -92,8 +92,11 @@ export class MemberService {
 				await this.memberModel.findOneAndUpdate(search, { $inc: { memberViews: 1 } }, { new: true }).exec(); //$inc - increment
 				targetMember.memberViews++; //bazadagi o'zgargan yani qo'shilhan malumotni javobdaham qo'shadi
 			}
-			//meLiked
-			//meFollowed
+
+			const likeInput = { memberId: memberId, likeRefId: targetId, likeGroup: LikeGroup.MEMBER };
+			targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
+
+			// meFollowed
 		}
 
 		return targetMember;
