@@ -11,14 +11,14 @@ import { BoardArticleResolver } from './board-article/board-article.resolver';
 
 @Module({
 	imports: [
-		MemberModule,
-		AuthModule,
-		PropertyModule,
-		BoardArticleModule,
-		LikeModule,
-		ViewModule,
-		CommentModule,
-		FollowModule,
+		MemberModule, //++
+		AuthModule, //--
+		PropertyModule, //++
+		BoardArticleModule, //++
+		LikeModule, //--
+		ViewModule, //--
+		CommentModule, //++
+		FollowModule, //++
 	],
 	providers: [BoardArticleResolver],
 })
