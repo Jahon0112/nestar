@@ -16,5 +16,5 @@ const FollowSchema = new Schema(
 );
 
 FollowSchema.index({ followingId: 1, followerId: 1 }, { unique: true });
-
+//unique mantiq
 export default FollowSchema;
