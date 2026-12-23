@@ -30,10 +30,12 @@ export const shapeIntoMongoObjectId = (target: any) => {
 };
 
 export const lookupAuthMemberLiked = (memberId: T, targetRefId: string = '$_id') => {
+	//"men buni like qilganmanmi?"
 	return {
 		$lookup: {
 			from: 'likes',
 			let: {
+				//Tashqi qiymatlarni ichki pipeline'ga uzatadi. Ichkarida ular $$ bilan o'qiladi
 				localLikeRefId: targetRefId,
 				localMemberId: memberId,
 				localMyFavorite: true,
@@ -48,10 +50,11 @@ export const lookupAuthMemberLiked = (memberId: T, targetRefId: string = '$_id')
 				},
 				{
 					$project: {
-						_id: 0,
-						memberId: 1,
-						likeRefId: 1,
-						myFavorite: '$$localMyFavorite',
+						//natijada qaysi maydonlar qolishini tanlaydi va kerak bo'lsa yangi maydon qo'shadi.
+						_id: 0, // _id ni yashir
+						memberId: 1, // memberId ni qoldir
+						likeRefId: 1, // likeRefId ni qoldir
+						myFavorite: '$$localMyFavorite', // yangi maydon: qiymati true
 					},
 				},
 			],
@@ -120,5 +123,14 @@ export const lookupFollowerData = {
 		localField: 'followerId',
 		foreignField: '_id',
 		as: 'followerData',
+	},
+};
+
+export const lookupFavorite = {
+	$lookup: {
+		from: 'members',
+		localField: 'favoriteProperty.memberId',
+		foreignField: '_id',
+		as: 'favoriteProperty.memberData',
 	},
 };

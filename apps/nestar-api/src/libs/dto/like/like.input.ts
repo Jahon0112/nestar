@@ -7,13 +7,13 @@ import { LikeGroup } from '../../enums/like.enum';
 export class LikeInput {
 	@IsNotEmpty()
 	@Field(() => String)
-	memberId: ObjectId;
+	memberId: ObjectId; // kim like bosdi
 
 	@IsNotEmpty()
 	@Field(() => String)
-	likeRefId: ObjectId;
+	likeRefId: ObjectId; // nimaga bosdi (property, member yoki article ID'si)
 
 	@IsNotEmpty()
 	@Field(() => LikeGroup)
-	likeGroup: LikeGroup;
+	likeGroup: LikeGroup; // u qaysi turdagi obyekt
 }

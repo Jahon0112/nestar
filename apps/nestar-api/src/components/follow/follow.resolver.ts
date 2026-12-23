@@ -39,6 +39,7 @@ export class FollowResolver {
 	@Query((returns) => Followings)
 	public async getMemberFollowings(
 		@Args('input') input: FollowInquiry,
+		//Qaysi a'zoning" ro'yxati kerakligini shu parametr ichidagi search.followerId aytadi.
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Followings> {
 		console.log('Query: getMemberFollowings');
@@ -51,6 +52,7 @@ export class FollowResolver {
 	@Query((returns) => Followers)
 	public async getMemberFollowers(
 		@Args('input') input: FollowInquiry,
+		//bu yerda a'zoni kuzatayotgan odamlar (followers) ro'yxati olinadi.
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Followers> {
 		console.log('Query: getMemberFollowers');

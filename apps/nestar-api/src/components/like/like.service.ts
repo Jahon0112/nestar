@@ -1,10 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, ObjectId } from 'mongoose';
 import { Like, MeLiked } from '../../libs/dto/like/like';
 import { LikeInput } from '../../libs/dto/like/like.input';
 import { T } from '../../libs/types/common';
 import { Message } from '../../libs/enums/common.enum';
+import { OrdinaryInquiry } from '../../libs/dto/property/property.input';
+import { Properties } from '../../libs/dto/property/property';
+import { LikeGroup } from '../../libs/enums/like.enum';
+import { lookupFavorite } from '../../libs/config';
 
 @Injectable()
 export class LikeService {
@@ -12,15 +16,15 @@ export class LikeService {
 
 	public async toggleLike(input: LikeInput): Promise<number> {
 		const search: T = { memberId: input.memberId, likeRefId: input.likeRefId },
-			exist = await this.likeModel.findOne(search).exec();
+			exist = await this.likeModel.findOne(search).exec(); //findOne bilan oldin like bosilganmi yuqmi shuni tekshiryapdi
 		let modifier = 1;
 
 		if (exist) {
-			await this.likeModel.findOneAndDelete(search).exec();
+			await this.likeModel.findOneAndDelete(search).exec(); //oldin mavjud like bo'lsa unda 1ga ayiryapdi
 			modifier = -1;
 		} else {
 			try {
-				await this.likeModel.create(input);
+				await this.likeModel.create(input); //agar like mavjud bo'lmasa unda create method orqali yaratib olyapdi
 			} catch (err) {
 				console.log('Error, Service.model:', err instanceof Error ? err.message : String(err));
 				throw new BadRequestException(Message.CREATE_FAILED);
@@ -28,12 +32,52 @@ export class LikeService {
 		}
 
 		console.log(`- Like modifier ${modifier} -`);
-		return modifier;
+		return modifier; //bu yerda like larni ayirish va qo'shish sodir bolyapdi va modifier ishlatilyapdi shu sababdan return modifier ishlatilyapdi
 	}
 
 	public async checkLikeExistence(input: LikeInput): Promise<MeLiked[]> {
+		//meLiked ammal uchun
 		const { memberId, likeRefId } = input;
 		const result = await this.likeModel.findOne({ memberId: memberId, likeRefId: likeRefId }).exec();
-		return result ? [{ memberId: memberId, likeRefId: likeRefId, myFavorite: true }] : [];
+		return result ? [{ memberId: memberId, likeRefId: likeRefId, myFavorite: true }] : []; // likeRefId nimaga bosdi (property, member yoki article ID'si)
+		//bu yerda massive qiymat kelyapdi shu sababdan []ga saqlab olyapmiz.Massiv bu bir nechta qiymatni tartib bilan saqlaydigan ro’yxat
+		//man uchun savol Bekzod akaga javobini berishim kerak
+	}
+
+	public async getFavoriteProperties(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
+		const { page, limit } = input;
+		const match: T = { likeGroup: LikeGroup.PROPERTY, memberId: memberId };
+
+		const data: T = await this.likeModel
+			.aggregate([
+				{ $match: match },
+				{ $sort: { updatedAt: -1 } },
+				{
+					$lookup: {
+						from: 'properties',
+						localField: 'likeRefId',
+						foreignField: '_id',
+						as: 'favoriteProperty',
+					},
+				},
+				{ $unwind: '$favoriteProperty' },
+				{
+					$facet: {
+						list: [
+							{ $skip: (page - 1) * limit }, //
+							{ $limit: limit },
+							lookupFavorite,
+							{ $unwind: '$favoriteProperty' },
+						],
+						metaCounter: [{ $count: 'total' }],
+					},
+				},
+			])
+			.exec();
+
+		const result: Properties = { list: [], metaCounter: data[0].metaCounter };
+		result.list = data[0].list.map((ele) => ele.favoriteProperty);
+
+		return result;
 	}
 }

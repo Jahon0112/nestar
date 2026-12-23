@@ -31,8 +31,9 @@ export class FollowService {
 		const result = await this.registerSubscription(followerId, followingId);
 
 		await this.memberService.memberStatsEditor({ _id: followerId, targetKey: 'memberFollowings', modifier: 1 });
+		//memberFollowings hisolagich maydon
 		await this.memberService.memberStatsEditor({ _id: followingId, targetKey: 'memberFollowers', modifier: 1 });
-
+		//memberFollowers hisolagich maydon
 		return result;
 	}
 
@@ -66,29 +67,33 @@ export class FollowService {
 
 	public async getMemberFollowings(memberId: ObjectId, input: FollowInquiry): Promise<Followings> {
 		const { page, limit, search } = input;
-		if (!search?.followerId) throw new InternalServerErrorException(Message.BAD_REQUEST);
+		if (!search?.followerId) throw new InternalServerErrorException(Message.BAD_REQUEST); //search ichida followerId mavjud bolmasa
 		const match: T = { followerId: search?.followerId };
 		console.log('match:', match);
 
 		const result = await this.followModel
 			.aggregate([
-				{ $match: match },
-				{ $sort: { createdAt: Direction.DESC } },
+				//aggregate ma’lumotni bosqichma-bosqich qayta ishlaydigan quvur (pipeline). Har bosqich oldingisining natijasini oladi.
+				{ $match: match }, //misol uchun kolleksiyasidan faqat Ali kuzatuvchi bo'lgan 25 ta yozuv qoladi.
+				{ $sort: { createdAt: Direction.DESC } }, //Eng yangi follow’lar tepada bo’ladi.
 				{
 					$facet: {
-						//pipline lar tizimiga ajratish
+						//pipline lar tizimiga ajratish.Misol uchun Shu 25 ta hujjatni ikki parallel yo’lga beradi.
 						list: [
-							{ $skip: (page - 1) * limit },
-							{ $limit: limit },
-							lookupAuthMemberLiked(memberId, '$followingId'),
+							//list yo’li (ro’yxat)
+							//ikkalasi pagination (sahifalash) uchun
+							{ $skip: (page - 1) * limit }, //boshidan nechtasini o'tkazib yuborishni,
+							{ $limit: limit }, //undan keyin nechtasini olishni belgilaydi
+							lookupAuthMemberLiked(memberId, '$followingId'), //har biri uchun "kuzatilayotgan odamni men like qilganmanmi?" → meLiked
 							lookupAuthMemberFollowed({
+								//"men uni kuzatyapmanmi?" → meFollowed
 								followerId: memberId,
 								followingId: '$followingId',
-							}),
+							}), //yani o'zimizni member idmiz orqali kimga like bosganimiz yoki follow bo'lganimizni tekshirish
 							// meFollowed
 
-							lookupFollowingData,
-							{ $unwind: '$followingData' },
+							lookupFollowingData, //membersdan kuzatilayotgan odamning ma'lumotini oladi → followingData
+							{ $unwind: '$followingData' }, //followingData massivini bitta obyektga aylantiradi
 						],
 						metaCounter: [{ $count: 'total' }],
 					},
@@ -97,7 +102,9 @@ export class FollowService {
 			.exec();
 		if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
-		return result[0];
+		return result[0]; /*massiv ichidagi obyektni chiqarish uchun 
+	                       result = [ { list: [...], metaCounter: [...] } ]   // massiv ichida 1 ta obyekt
+                           result[0] = { list: [...], metaCounter: [...] }    // massivdan olingan obyekt	                                          */
 	}
 
 	public async getMemberFollowers(memberId: ObjectId, input: FollowInquiry): Promise<Followers> {
