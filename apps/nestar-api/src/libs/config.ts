@@ -30,12 +30,12 @@ export const shapeIntoMongoObjectId = (target: any) => {
 };
 
 export const lookupAuthMemberLiked = (memberId: T, targetRefId: string = '$_id') => {
-	//"men buni like qilganmanmi?"
+	//“men shu narsaga like bosganmanmi?”
 	return {
 		$lookup: {
 			from: 'likes',
 			let: {
-				//Tashqi qiymatlarni ichki pipeline'ga uzatadi. Ichkarida ular $$ bilan o'qiladi
+				//Tashqi qiymatlarni ichki pipeline'ga uzatadi. Ichkarida ular $$ bilan o'qiladi.Bu variable dir
 				localLikeRefId: targetRefId,
 				localMemberId: memberId,
 				localMyFavorite: true,
@@ -43,15 +43,18 @@ export const lookupAuthMemberLiked = (memberId: T, targetRefId: string = '$_id')
 			pipeline: [
 				{
 					$match: {
+						// documentlarni filtrlaydi.
 						$expr: {
+							//$expr $match ichida aggregation expression yozishga ruxsat beradi. $$ li variable’larni o’qish va ikkita qiymatni solishtirish uchun u kerak.
 							$and: [{ $eq: ['$likeRefId', '$$localLikeRefId'] }, { $eq: ['$memberId', '$$localMemberId'] }],
-						},
+						}, //$and ichidagi hamma shart true bo'lsagina document o'tadi.$eq: [a, b] a va b tengligini tekshiradi.
 					},
 				},
 				{
 					$project: {
+						//qaysi fieldlar qolishini.
 						//natijada qaysi maydonlar qolishini tanlaydi va kerak bo'lsa yangi maydon qo'shadi.
-						_id: 0, // _id ni yashir
+						_id: 0, //_id ni olib tashlaydi (yozmasangiz, u o’zi qoladi).
 						memberId: 1, // memberId ni qoldir
 						likeRefId: 1, // likeRefId ni qoldir
 						myFavorite: '$$localMyFavorite', // yangi maydon: qiymati true

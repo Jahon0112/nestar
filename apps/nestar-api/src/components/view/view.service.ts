@@ -62,5 +62,5 @@ export class ViewService {
 		result.list = data[0].list.map((ele) => ele.visitedProperty);
 
 		return result;
-	}
+	} //shu yerni qayta ko'rib chiqaman
 }

@@ -101,7 +101,7 @@ export class FollowService {
 			])
 			.exec();
 		if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
-
+		//bo'sh array [] bo'lsa, xato chiqaradi.
 		return result[0]; /*massiv ichidagi obyektni chiqarish uchun 
 	                       result = [ { list: [...], metaCounter: [...] } ]   // massiv ichida 1 ta obyekt
                            result[0] = { list: [...], metaCounter: [...] }    // massivdan olingan obyekt	                                          */
